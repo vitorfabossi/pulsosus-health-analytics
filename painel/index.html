@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulsoSUS: Painel de Pressão Hospitalar</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&%23128200;</text></svg>">
+</head>
+<body>
+<aside style="padding:12px;text-align:center;background:#fff2ce;color:#312607">Demonstração acadêmica · Grupos com menos de 10 internações foram omitidos. Os totais por filtro são parciais.</aside>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1><span class="pulso">Pulso</span>SUS</h1>
+      <span class="sub">Monitoramento de pressão hospitalar do SUS · Enterprise Challenge Oracle + FIAP · Grupo 37 · 1TSCO</span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tela="t1" class="active">Visão geral</button>
+      <button data-tela="t2">Ranking municipal</button>
+      <button data-tela="t3">Evolução temporal</button>
+      <button data-tela="t4">Perfil de atendimento</button>
+      <button data-tela="t5">Capacidade hospitalar</button>
+      <button data-tela="t6">Select AI</button>
+    </nav>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="wrap filters-row" id="filters">
+    <div class="f">
+      <label for="f-preset">Período</label>
+      <div class="presets" id="f-presets">
+        <button data-p="6m" class="active">Últimos 6 meses</button>
+        <button data-p="12m">Últimos 12 meses</button>
+        <button data-p="2026">2026</button>
+        <button data-p="all">Tudo</button>
+      </div>
+    </div>
+    <div class="f">
+      <label for="f-uf">UF</label>
+      <select id="f-uf"><option value="">Todas</option></select>
+    </div>
+    <div class="f">
+      <label for="f-muni">Município</label>
+      <input id="f-muni" list="muni-list" placeholder="Todos" autocomplete="off">
+      <datalist id="muni-list"></datalist>
+    </div>
+    <div class="f">
+      <label for="f-hosp">Hospital</label>
+      <select id="f-hosp"><option value="">Todos</option></select>
+    </div>
+    <button class="clear" id="f-clear">Limpar filtros</button>
+  </div>
+</div>
+
+<main>
+  <section class="tela active" id="t1">
+    <h2>Visão geral</h2>
+    <p class="desc">Panorama das internações hospitalares do SUS no período e recorte selecionados.</p>
+    <div class="disclaimer">
+      <strong>Cobertura da base.</strong> O recorte carregado no Oracle tem densidade desigual ao longo do tempo:
+      os registros se concentram a partir de dez/2025 e a maior parte é do estado de São Paulo. Por isso a
+      comparação entre meses distantes indica cobertura de dados, não sazonalidade real do SUS. O período padrão
+      do painel são os últimos 6 meses, faixa com cobertura homogênea.
+    </div>
+    <div class="cards" id="t1-cards"></div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Internações por mês</h3>
+        <p class="note" id="t1-serie-note"></p>
+        <div class="chart" id="t1-serie"></div>
+      </div>
+      <div class="panel">
+        <h3>Internações por UF</h3>
+        <p class="note">Total no período selecionado.</p>
+        <div class="chart" id="t1-uf"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tela" id="t2">
+    <h2>Ranking municipal por pressão hospitalar</h2>
+    <p class="desc">Score composto (0 a 100) que combina demanda por habitante (peso 45%), crescimento recente
+      (35%) e permanência média (20%), normalizados por percentil. Considera municípios com pelo menos 30
+      internações no período.</p>
+    <div class="panel">
+      <div class="table-wrap" id="t2-tabela"></div>
+    </div>
+  </section>
+
+  <section class="tela" id="t3">
+    <h2>Evolução temporal de internações</h2>
+    <p class="desc">Série mensal do período selecionado, com variação mês a mês e comparação contra os mesmos
+      meses do ano anterior quando a base tem cobertura para isso.</p>
+    <div class="panel">
+      <div class="legend" id="t3-legend"></div>
+      <div class="chart" id="t3-chart"></div>
+    </div>
+    <div class="panel">
+      <h3>Tabela de variação</h3>
+      <div class="table-wrap" id="t3-tabela"></div>
+    </div>
+  </section>
+
+  <section class="tela" id="t4">
+    <h2>Perfil de atendimento</h2>
+    <p class="desc">Composição das internações por capítulo da CID-10 e procedimentos de maior impacto.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Internações por capítulo CID-10</h3>
+        <p class="note">Período e recorte selecionados. Passe o mouse para detalhes.</p>
+        <div class="chart" id="t4-cid"></div>
+      </div>
+      <div class="panel">
+        <h3>Variação no último trimestre</h3>
+        <p class="note" id="t4-var-note"></p>
+        <div class="table-wrap" id="t4-var"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Top procedimentos (SIGTAP)</h3>
+      <p class="note">Base completa desde 2023, sem filtro regional, os procedimentos são agregados nacionalmente.</p>
+      <div class="table-wrap" id="t4-proc"></div>
+    </div>
+  </section>
+
+  <section class="tela" id="t5">
+    <h2>Capacidade hospitalar: leitos versus demanda</h2>
+    <p class="desc">Leitos SUS por 1.000 habitantes por região de saúde, contra a meta de referência de 3,0,
+      e ocupação estimada por hospital. Cobertura parcial: apenas os hospitais presentes na base CNES do projeto.</p>
+    <div class="panel">
+      <h3>Leitos SUS por 1.000 habitantes: regiões de saúde dos hospitais da base</h3>
+      <p class="note">A linha laranja marca a meta de referência de 3,0 leitos por 1.000 habitantes.</p>
+      <div class="chart" id="t5-regioes"></div>
+    </div>
+    <div class="panel">
+      <h3>Ocupação estimada por hospital</h3>
+      <p class="note">Estimativa: leito-dias utilizados no período (soma da permanência das internações iniciadas
+        no período) divididos pelos leito-dias disponíveis (leitos totais × dias do período). Entram no cálculo
+        apenas hospitais com ao menos 10 leitos cadastrados no CNES. Abaixo disso, a razão estoura por falha de
+        cadastro, não por ocupação real.</p>
+      <div class="table-wrap" id="t5-hosp"></div>
+    </div>
+  </section>
+
+  <section class="tela" id="t6">
+    <h2>Select AI: perguntas em linguagem natural</h2>
+    <div class="disclaimer">
+      <strong>Interface demonstrativa.</strong> O Select AI oficial do PulsoSUS roda no Oracle Autonomous
+      Database (evidências no repositório do projeto). Esta tela reproduz a experiência: interpreta a pergunta,
+      exibe o SQL equivalente gerado e executa o cálculo sobre os dados exportados do banco.
+    </div>
+    <div class="ai-box">
+      <form class="ai-form" id="ai-form">
+        <input id="ai-input" placeholder="Faça uma pergunta sobre os dados, em português..." aria-label="Pergunta">
+        <button type="submit">Perguntar</button>
+      </form>
+      <div class="ai-sugestoes" id="ai-sugestoes"></div>
+      <div id="ai-resultado"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Dados: SIH/SUS (internações), CNES (hospitais e leitos) e IBGE (população e regiões de saúde) ,
+    exportação do Oracle Autonomous Database do PulsoSUS em 30/08/2026. Painel do MVP · Sprint 2 ·
+    Grupo 37 · D., F., G. e V.
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip"></div>
+<script src="app.js"></script>
+</body>
+</html>
